@@ -13,6 +13,7 @@ import {
 import apiClient from '../api/client';
 import { TicketStatus, TicketPriority } from '../types';
 import type { Ticket } from '../types';
+import { translateStatus, translatePriority, translateCategory } from '../utils/translations';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -26,6 +27,8 @@ const statusConfig = {
     [TicketStatus.HOLD]: { color: 'text-slate-400 bg-slate-400/10 border-slate-400/20', icon: AlertCircle },
     [TicketStatus.DONE]: { color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20', icon: CheckCircle2 },
 };
+
+// 로컬 translateStatus 및 translatePriority 제거 (임포트한 것 사용)
 
 const Tickets: React.FC = () => {
     const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -51,20 +54,20 @@ const Tickets: React.FC = () => {
         t.category.toLowerCase().includes(search.toLowerCase())
     );
 
-    if (loading) return <div className="p-8 text-center text-slate-500">Loading tickets...</div>;
+    if (loading) return <div className="p-8 text-center text-slate-500">티켓 데이터를 불러오는 중...</div>;
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-white">Tickets</h1>
-                    <p className="text-slate-400 text-sm mt-1">Manage and track support requests</p>
+                    <h1 className="text-2xl font-bold text-white">민원 목록</h1>
+                    <p className="text-slate-400 text-sm mt-1">신청하신 민원의 처리 현황을 확인하세요</p>
                 </div>
                 <Link
                     to="/tickets/new"
                     className="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-all font-medium shadow-lg shadow-primary-600/20"
                 >
-                    Create New Ticket
+                    새 민원 신청
                 </Link>
             </div>
 
@@ -73,7 +76,7 @@ const Tickets: React.FC = () => {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                     <input
                         type="text"
-                        placeholder="Search tickets by title or category..."
+                        placeholder="제목 또는 카테고리로 검색..."
                         className="w-full pl-10 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -81,7 +84,7 @@ const Tickets: React.FC = () => {
                 </div>
                 <button className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 border border-slate-700 text-slate-300 rounded-xl hover:bg-slate-700 transition-all">
                     <Filter className="w-4 h-4" />
-                    Filter
+                    필터
                 </button>
             </div>
 
@@ -91,11 +94,11 @@ const Tickets: React.FC = () => {
                         <thead>
                             <tr className="bg-slate-900/50 border-b border-slate-700">
                                 <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">ID</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Ticket</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Status</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Priority</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Category</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Created</th>
+                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">민원 내용</th>
+                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">상태</th>
+                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">우선순위</th>
+                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">유형</th>
+                                <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">등록일</th>
                                 <th className="px-6 py-4"></th>
                             </tr>
                         </thead>
@@ -117,7 +120,7 @@ const Tickets: React.FC = () => {
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span className={cn("inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border", status.color)}>
                                                 <status.icon className="w-3.5 h-3.5" />
-                                                {ticket.status}
+                                                {translateStatus(ticket.status as TicketStatus)}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
@@ -127,16 +130,16 @@ const Tickets: React.FC = () => {
                                                     ticket.priority === TicketPriority.HIGH ? "text-orange-400" :
                                                         ticket.priority === TicketPriority.MEDIUM ? "text-amber-400" : "text-slate-400"
                                             )}>
-                                                {ticket.priority}
+                                                {translatePriority(ticket.priority as TicketPriority)}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span className="px-2 py-1 bg-slate-900 rounded text-xs text-slate-300 border border-slate-700">
-                                                {ticket.category}
+                                                {translateCategory(ticket.category)}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-400">
-                                            {new Date(ticket.created_at).toLocaleDateString()}
+                                            {new Date(ticket.created_at).toLocaleDateString('ko-KR')}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-right">
                                             <button className="text-slate-500 hover:text-white transition-colors p-1 rounded-lg hover:bg-slate-600">
